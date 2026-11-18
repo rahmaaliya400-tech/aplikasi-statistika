@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from 'react'
 import { db } from './firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
@@ -7,6 +8,7 @@ import IdentitasSiswa from './pages/IdentitasSiswa'
 import DiagramGaris from './pages/DiagramGaris'
 import DiagramLingkaran from './pages/DiagramLingkaran'
 import LatihanSoal from './pages/LatihanSoal'
+import RiwayatNilai from './RiwayatNilai'
 
 
 function MusikLatar() {
@@ -60,21 +62,17 @@ function MusikLatar() {
     const i = langkahRef.current
     const nada = melodi[i % melodi.length]
 
-    // Melodi utama
     bunyikan(nada, 0.22, 0.055, 'triangle')
 
-    // Nada harmoni
     if (i % 4 === 0) {
       bunyikan(nada * 1.25, 0.65, 0.018, 'sine')
     }
 
-    // Irama bass
     if (i % 2 === 0) {
       const nadaBass = bass[Math.floor(i / 2) % bass.length]
       bunyikan(nadaBass, 0.35, 0.045, 'triangle')
     }
 
-    // Bunyi ketukan ringan
     if (i % 4 === 0) {
       bunyikan(180, 0.08, 0.012, 'sine')
     }
@@ -181,12 +179,14 @@ function App() {
 
       <header className="header">
         <div className="header-content">
-          <span className="header-label">🌈 MEDIA PEMBELAJARAN INTERAKTIF</span>
+          <span className="header-label">
+            🌈 MEDIA PEMBELAJARAN INTERAKTIF
+          </span>
           <h1>Statistika Asyik!</h1>
           <p>Belajar Matematika Jadi Petualangan Seru!</p>
           <div className="header-mascot">🧸</div>
         </div>
-            </header>
+      </header>
 
       <MusikLatar />
 
@@ -198,7 +198,9 @@ function App() {
             <main className="container">
               <section className="hero-card">
                 <div>
-                  <span className="hero-label">🎉 HALO, TEMAN BELAJAR!</span>
+                  <span className="hero-label">
+                    🎉 HALO, TEMAN BELAJAR!
+                  </span>
                   <h2>Hai, {identitas.nama}!</h2>
                   <p>Kelas {identitas.kelas}</p>
                   <p>
@@ -219,6 +221,8 @@ function App() {
                 </div>
 
                 <div className="materi-list">
+
+                  {/* KARTU 1 - DIAGRAM GARIS */}
                   <div className="materi-card card-garis">
                     <div className="card-emoji">📈</div>
                     <span className="card-level">LEVEL 01</span>
@@ -232,6 +236,7 @@ function App() {
                     </button>
                   </div>
 
+                  {/* KARTU 2 - DIAGRAM LINGKARAN */}
                   <div className="materi-card card-lingkaran">
                     <div className="card-emoji">🥧</div>
                     <span className="card-level">LEVEL 02</span>
@@ -245,6 +250,7 @@ function App() {
                     </button>
                   </div>
 
+                  {/* KARTU 3 - LATIHAN SOAL */}
                   <div className="materi-card card-latihan">
                     <div className="card-emoji">🎯</div>
                     <span className="card-level">LEVEL 03</span>
@@ -257,6 +263,21 @@ function App() {
                       Mulai Tantangan →
                     </button>
                   </div>
+
+                  {/* KARTU 4 - RIWAYAT NILAI */}
+                  <div className="materi-card card-latihan">
+                    <div className="card-emoji">📚</div>
+                    <span className="card-level">DATA SISWA</span>
+                    <h3>Riwayat Nilai</h3>
+                    <p>
+                      Lihat hasil latihan dan nilai siswa
+                      yang sudah tersimpan di aplikasi.
+                    </p>
+                    <button onClick={() => setHalaman('riwayat')}>
+                      Lihat Riwayat →
+                    </button>
+                  </div>
+
                 </div>
               </section>
 
@@ -287,9 +308,11 @@ function App() {
                 <DiagramGaris />
               ) : halaman === 'lingkaran' ? (
                 <DiagramLingkaran />
-              ) : (
+              ) : halaman === 'latihan' ? (
                 <LatihanSoal identitas={identitas} />
-              )}
+              ) : halaman === 'riwayat' ? (
+                <RiwayatNilai />
+              ) : null}
             </main>
           )}
         </>
