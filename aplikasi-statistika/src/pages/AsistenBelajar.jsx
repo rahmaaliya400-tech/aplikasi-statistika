@@ -4,7 +4,7 @@ import { useState } from 'react'
 function AsistenBelajar() {
   const [pesan, setPesan] = useState('')
   const [tahap, setTahap] = useState(0)
-  const [soal, setSoal] = useState('')
+  const [jumlahPercobaan, setJumlahPercobaan] = useState(0)
 
   const [percakapan, setPercakapan] = useState([
     {
@@ -49,17 +49,52 @@ function AsistenBelajar() {
   function periksaPenerapan(jawaban) {
     const teks = jawaban.toLowerCase()
 
-    const menyebutSumbu =
-      teks.includes('sumbu') ||
+    const menyebutSumbuMendatar =
       teks.includes('mendatar') ||
-      teks.includes('tegak')
+      teks.includes('sumbu x')
+
+    const menyebutSumbuTegak =
+      teks.includes('tegak') ||
+      teks.includes('sumbu y')
 
     const menyebutTitik =
       teks.includes('titik') ||
-      teks.includes('menghubungkan') ||
-      teks.includes('menghubungkan titik')
+      teks.includes('menandai')
 
-    return menyebutSumbu && menyebutTitik
+    const menghubungkanTitik =
+      teks.includes('menghubungkan') ||
+      teks.includes('hubungkan')
+
+    return (
+      menyebutSumbuMendatar &&
+      menyebutSumbuTegak &&
+      menyebutTitik &&
+      menghubungkanTitik
+    )
+  }
+
+  // Memberikan petunjuk sesuai jumlah percobaan
+  function buatPetunjuk(tahapAktif, percobaan) {
+    const petunjuk = {
+      1: [
+        '😊 Jawabanmu belum lengkap. Coba baca kembali soal dengan perlahan. Informasi apa saja yang kamu temukan?',
+        '💡 Petunjuk tambahan:\n\nPerhatikan angka-angka dalam soal. Coba temukan jumlah pengunjung pada setiap hari.',
+        '🌟 Yuk, kita cari bersama! Tuliskan data pengunjung dari hari pertama sampai hari kelima secara berurutan. Periksa kembali angka-angkanya.'
+      ],
+      2: [
+        '😊 Coba pikirkan kembali jenis diagram yang sesuai dengan informasi dalam soal.',
+        '💡 Petunjuk tambahan:\n\nData tersebut menunjukkan jumlah pengunjung pada beberapa hari. Apakah kamu ingin menunjukkan perubahan dari waktu ke waktu?',
+        '🌟 Ingat kembali fungsi diagram garis. Diagram ini dapat digunakan untuk memperlihatkan perubahan data dari hari ke hari. Coba pilih konsep yang sesuai dan jelaskan alasannya.'
+      ],
+      3: [
+        '😊 Langkah penyelesaianmu masih belum lengkap. Coba pikirkan bagian-bagian diagram garis.',
+        '💡 Petunjuk tambahan:\n\nIngat bahwa diagram memiliki sumbu mendatar dan sumbu tegak. Selain itu, terdapat titik-titik data.',
+        '🌟 Yuk, susun langkahnya satu per satu:\n1. Tuliskan nama hari pada sumbu mendatar.\n2. Tuliskan jumlah pengunjung pada sumbu tegak.\n3. Tandai setiap titik data.\n4. Hubungkan titik-titik tersebut.'
+      ]
+    }
+
+    const daftarPetunjuk = petunjuk[tahapAktif]
+    return daftarPetunjuk[Math.min(percobaan - 1, 2)]
   }
 
   function kirimPesan(e) {
@@ -68,51 +103,50 @@ function AsistenBelajar() {
     if (!pesan.trim()) return
 
     const jawaban = pesan.trim()
+    const percobaanBerikutnya = jumlahPercobaan + 1
+
     let balasan = ''
     let tahapBerikutnya = tahap
+    let lanjutTahap = false
 
     if (tahap === 0) {
-      setSoal(jawaban)
-
       balasan =
         '🌱 TAHAP 1 — MEMAHAMI INFORMASI\n\nTerima kasih sudah mengirimkan soal!\n\nMari kita pahami informasi di dalam soal tersebut.\n\nApa saja data atau informasi yang diketahui dari soal?\n\nCoba tuliskan informasi penting yang kamu temukan.'
 
       tahapBerikutnya = 1
+      lanjutTahap = true
 
     } else if (tahap === 1) {
       if (!periksaInformasi(jawaban)) {
-        balasan =
-          '😊 Jawabanmu belum lengkap.\n\nCoba perhatikan kembali soal yang diberikan.\n\nPetunjuk:\n- Berapa jumlah data pengunjung?\n- Berapa pengunjung pada hari pertama?\n- Berapa pengunjung pada hari berikutnya?\n\nTuliskan kembali informasi penting dari soal, ya!'
-
+        balasan = buatPetunjuk(1, percobaanBerikutnya)
       } else {
         balasan =
           '🧠 TAHAP 2 — MEMBENTUK PEMAHAMAN KONSEP\n\nBagus! Kamu sudah menemukan informasi penting dalam soal.\n\nSekarang, apa yang ditanyakan dalam soal tersebut?\n\nMenurutmu, konsep statistika apa yang dapat digunakan? Apakah diagram garis, diagram lingkaran, persentase, atau sudut?\n\nCoba jelaskan alasanmu.'
 
         tahapBerikutnya = 2
+        lanjutTahap = true
       }
 
     } else if (tahap === 2) {
       if (!periksaKonsep(jawaban)) {
-        balasan =
-          '😊 Coba pikirkan kembali konsep yang tepat.\n\nPetunjuk:\nData tersebut menunjukkan jumlah pengunjung pada beberapa hari.\n\nDiagram apa yang dapat menunjukkan perubahan jumlah pengunjung dari hari ke hari?\n\nJelaskan alasanmu, ya!'
-
+        balasan = buatPetunjuk(2, percobaanBerikutnya)
       } else {
         balasan =
           '✏️ TAHAP 3 — MENERAPKAN KONSEP\n\nBagus! Kamu sudah memilih diagram garis dan memberikan alasan.\n\nSekarang, bagaimana cara membuat diagram garis dari data tersebut?\n\nPetunjuk:\n- Apa yang dituliskan pada sumbu mendatar?\n- Apa yang dituliskan pada sumbu tegak?\n- Bagaimana cara menghubungkan titik-titik data?\n\nCoba jelaskan langkah penyelesaianmu.'
 
         tahapBerikutnya = 3
+        lanjutTahap = true
       }
 
     } else if (tahap === 3) {
       if (!periksaPenerapan(jawaban)) {
-        balasan =
-          '😊 Langkah penyelesaianmu masih perlu dilengkapi.\n\nPetunjuk:\n1. Tuliskan nama hari pada sumbu mendatar.\n2. Tuliskan jumlah pengunjung pada sumbu tegak.\n3. Tandai dan hubungkan titik-titik data.\n\nCoba jelaskan kembali langkahmu.'
-
+        balasan = buatPetunjuk(3, percobaanBerikutnya)
       } else {
         balasan =
-          '🎉 Hebat! Kamu sudah menyelesaikan tiga tahap kegiatan belajar RMT!\n\nKita sudah berlatih:\n\n1. Memahami informasi dalam soal.\n2. Membentuk pemahaman konsep.\n3. Menerapkan konsep untuk menyelesaikan masalah.\n\nIngat, periksa kembali ketepatan diagram dan data yang kamu sajikan.\n\nJika ingin belajar soal baru, tekan tombol Mulai Soal Baru!'
+          '🎉 Hebat! Kamu sudah menyelesaikan tiga tahap kegiatan belajar RMT!\n\nKita sudah berlatih:\n\n1. Memahami informasi dalam soal.\n2. Membentuk pemahaman konsep.\n3. Menerapkan konsep untuk menyelesaikan masalah.\n\nIngat, periksa kembali ketepatan diagram dan data yang kamu sajikan.\n\nJika masih ingin belajar, tekan tombol Mulai Soal Baru!'
 
         tahapBerikutnya = 4
+        lanjutTahap = true
       }
     }
 
@@ -124,20 +158,22 @@ function AsistenBelajar() {
 
     setTahap(tahapBerikutnya)
     setPesan('')
+    setJumlahPercobaan(lanjutTahap ? 0 : percobaanBerikutnya)
   }
 
- function mulaiSoalBaru() {
-  setTahap(0)
-  setSoal('')
-  setPesan('')
+  // Memulai pembelajaran dari awal
+  function mulaiSoalBaru() {
+    setTahap(0)
+    setPesan('')
+    setJumlahPercobaan(0)
 
-  setPercakapan([
-    {
-      pengirim: 'asisten',
-      isi: 'Halo! 👋 Aku Asisten Belajar Statistika. Yuk, kita belajar diagram garis dan diagram lingkaran bersama. Tuliskan soal yang ingin kamu pahami!'
-    }
-  ])
-}
+    setPercakapan([
+      {
+        pengirim: 'asisten',
+        isi: 'Halo! 👋 Aku Asisten Belajar Statistika. Yuk, kita belajar diagram garis dan diagram lingkaran bersama. Tuliskan soal yang ingin kamu pahami!'
+      }
+    ])
+  }
 
   return (
     <div className="container">
@@ -163,6 +199,30 @@ function AsistenBelajar() {
         style={{ marginTop: '25px' }}
       >
         <h3>💬 Ruang Diskusi</h3>
+
+        <div
+          style={{
+            padding: '12px',
+            background: '#fff7e6',
+            borderRadius: '12px',
+            marginBottom: '15px',
+            fontSize: '13px'
+          }}
+        >
+          <strong>🧠 Cara Belajar Bertahap</strong>
+          <p>
+            Materi dibagi menjadi langkah-langkah kecil,
+            penjelasan dibuat sederhana, dan petunjuk
+            diberikan sesuai kesulitan jawabanmu.
+          </p>
+          <p>
+            🌱 Memahami informasi
+            <br />
+            🧠 Membentuk konsep
+            <br />
+            ✏️ Menerapkan konsep
+          </p>
+        </div>
 
         <div
           style={{
@@ -251,8 +311,8 @@ function AsistenBelajar() {
         )}
 
         <p style={{ marginTop: '15px', fontSize: '13px' }}>
-          💡 Belajar melalui tiga tahap: memahami informasi,
-          membentuk konsep, dan menerapkan konsep.
+          💡 Asisten memberikan bantuan secara bertahap
+          agar kamu dapat memahami konsep dengan lebih baik.
         </p>
       </section>
     </div>
