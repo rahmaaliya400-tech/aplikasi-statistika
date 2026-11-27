@@ -1,7 +1,12 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { db } from './firebase'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from 'firebase/firestore'
+
 import './App.css'
 
 import IdentitasSiswa from './pages/IdentitasSiswa'
@@ -9,7 +14,7 @@ import DiagramGaris from './pages/DiagramGaris'
 import DiagramLingkaran from './pages/DiagramLingkaran'
 import LatihanSoal from './pages/LatihanSoal'
 import RiwayatNilai from './RiwayatNilai'
-
+import AsistenBelajar from './pages/AsistenBelajar'
 
 function MusikLatar() {
   const [aktif, setAktif] = useState(false)
@@ -45,7 +50,10 @@ function MusikLatar() {
     oscillator.frequency.value = frekuensi
 
     gain.gain.setValueAtTime(0.001, waktu)
-    gain.gain.linearRampToValueAtTime(volume, waktu + 0.025)
+    gain.gain.linearRampToValueAtTime(
+      volume,
+      waktu + 0.025
+    )
     gain.gain.exponentialRampToValueAtTime(
       0.001,
       waktu + durasi
@@ -148,7 +156,6 @@ function MusikLatar() {
   )
 }
 
-
 function App() {
   const [identitas, setIdentitas] = useState(null)
   const [halaman, setHalaman] = useState('beranda')
@@ -182,8 +189,11 @@ function App() {
           <span className="header-label">
             🌈 MEDIA PEMBELAJARAN INTERAKTIF
           </span>
+
           <h1>Statistika Asyik!</h1>
+
           <p>Belajar Matematika Jadi Petualangan Seru!</p>
+
           <div className="header-mascot">🧸</div>
         </div>
       </header>
@@ -201,95 +211,122 @@ function App() {
                   <span className="hero-label">
                     🎉 HALO, TEMAN BELAJAR!
                   </span>
+
                   <h2>Hai, {identitas.nama}!</h2>
+
                   <p>Kelas {identitas.kelas}</p>
+
                   <p>
                     Siap menjelajahi dunia statistika?
                     Yuk, belajar sambil bermain!
                   </p>
                 </div>
+
                 <div className="hero-character">🦊</div>
               </section>
 
               <section className="materi">
                 <div className="section-heading">
                   <span>🚀</span>
+
                   <div>
                     <h2>Pilih Petualanganmu!</h2>
-                    <p>Ayo pilih materi yang ingin kamu pelajari.</p>
+                    <p>
+                      Ayo pilih materi yang ingin kamu pelajari.
+                    </p>
                   </div>
                 </div>
 
                 <div className="materi-list">
-
-                  {/* KARTU 1 - DIAGRAM GARIS */}
                   <div className="materi-card card-garis">
                     <div className="card-emoji">📈</div>
                     <span className="card-level">LEVEL 01</span>
                     <h3>Diagram Garis</h3>
+
                     <p>
                       Yuk, amati perubahan data dan temukan
                       informasi dari diagram garis!
                     </p>
+
                     <button onClick={() => setHalaman('garis')}>
                       Mulai Belajar →
                     </button>
                   </div>
 
-                  {/* KARTU 2 - DIAGRAM LINGKARAN */}
                   <div className="materi-card card-lingkaran">
                     <div className="card-emoji">🥧</div>
                     <span className="card-level">LEVEL 02</span>
                     <h3>Diagram Lingkaran</h3>
+
                     <p>
                       Kenali bagian, persentase, dan sudut
                       dalam penyajian data!
                     </p>
+
                     <button onClick={() => setHalaman('lingkaran')}>
                       Mulai Belajar →
                     </button>
                   </div>
 
-                  {/* KARTU 3 - LATIHAN SOAL */}
                   <div className="materi-card card-latihan">
                     <div className="card-emoji">🎯</div>
                     <span className="card-level">LEVEL 03</span>
                     <h3>Latihan Soal</h3>
+
                     <p>
                       Uji kemampuan literasi matematis
                       dan kumpulkan poinmu!
                     </p>
+
                     <button onClick={() => setHalaman('latihan')}>
                       Mulai Tantangan →
                     </button>
                   </div>
 
-                  {/* KARTU 4 - RIWAYAT NILAI */}
                   <div className="materi-card card-latihan">
                     <div className="card-emoji">📚</div>
                     <span className="card-level">DATA SISWA</span>
                     <h3>Riwayat Nilai</h3>
+
                     <p>
                       Lihat hasil latihan dan nilai siswa
                       yang sudah tersimpan di aplikasi.
                     </p>
+
                     <button onClick={() => setHalaman('riwayat')}>
                       Lihat Riwayat →
                     </button>
                   </div>
 
+                  <div className="materi-card card-latihan">
+                    <div className="card-emoji">🤖</div>
+                    <span className="card-level">LEVEL 04</span>
+                    <h3>Asisten Belajar AI</h3>
+
+                    <p>
+                      Diskusikan soal statistika dan pahami
+                      langkah penyelesaiannya bersama asisten!
+                    </p>
+
+                    <button onClick={() => setHalaman('asisten')}>
+                      Mulai Belajar →
+                    </button>
+                  </div>
                 </div>
               </section>
 
               <section className="fun-banner">
                 <span>💡</span>
+
                 <div>
                   <h3>Tahukah Kamu?</h3>
+
                   <p>
                     Statistika membantu kita memahami informasi
                     melalui data dalam kehidupan sehari-hari!
                   </p>
                 </div>
+
                 <span>🌟</span>
               </section>
             </main>
@@ -299,6 +336,7 @@ function App() {
                 <p>
                   👩‍🎓 {identitas.nama} · Kelas {identitas.kelas}
                 </p>
+
                 <button onClick={() => setHalaman('beranda')}>
                   🏠 Kembali ke Beranda
                 </button>
@@ -312,6 +350,8 @@ function App() {
                 <LatihanSoal identitas={identitas} />
               ) : halaman === 'riwayat' ? (
                 <RiwayatNilai />
+              ) : halaman === 'asisten' ? (
+                <AsistenBelajar />
               ) : null}
             </main>
           )}
