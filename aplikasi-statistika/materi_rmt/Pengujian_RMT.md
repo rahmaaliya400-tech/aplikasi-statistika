@@ -43,9 +43,13 @@ Status: Berhasil.
 
 ## 3. Pengujian Petunjuk Adaptif
 
-Pengujian dilakukan dengan memberikan jawaban yang belum lengkap sebanyak tiga kali pada setiap tahap.
+Pengujian dilakukan dengan memberikan jawaban siswa pada setiap tahapan pembelajaran RMT.
 
-Hasilnya, asisten memberikan petunjuk yang semakin terarah sesuai jumlah percobaan siswa.
+Hasil pengujian:
+- Asisten memberikan respons sesuai dengan tahapan pembelajaran yang sedang berlangsung.
+- Asisten memeriksa kelengkapan jawaban berdasarkan kriteria yang telah ditentukan dalam program.
+- Asisten mengarahkan siswa untuk melanjutkan ke tahap berikutnya apabila jawaban memenuhi kriteria.
+- Siswa berhasil menyelesaikan seluruh tahapan pembelajaran RMT dari memahami informasi, membentuk pemahaman konsep, hingga menerapkan konsep.
 
 ## 4. Pengelolaan Cognitive Load
 
