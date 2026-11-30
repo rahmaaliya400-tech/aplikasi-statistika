@@ -1,16 +1,22 @@
-# React + Vite
+# Aplikasi Statistika
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Menjalankan aplikasi lokal
 
-Currently, two official plugins are available:
+Fitur API chatbot berjalan sebagai Vercel Function. Salin `.env.example` menjadi
+`.env.local`, lalu isi `AI_API_KEY` dengan kunci OpenRouter yang aktif. Jangan
+menyimpan kunci di kode atau membagikan file `.env.local`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Jalankan aplikasi melalui Vercel CLI (`vercel dev`) agar frontend dan endpoint
+`/api` tersedia bersama. `npm run dev` hanya menjalankan Vite dan tidak
+menyediakan endpoint serverless.
 
-## React Compiler
+Untuk deployment, tambahkan `AI_API_KEY`, `AI_API_URL`, dan `AI_MODEL` sebagai
+Environment Variables pada pengaturan proyek Vercel. Jangan menambahkan kunci
+API ke variabel frontend dengan awalan `VITE_`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Mode Tanya AI mengirim pesan percakapan ke OpenRouter untuk diproses. Hindari
+mengirim nama, kode siswa, atau informasi pribadi.
 
-## Expanding the ESLint configuration
+## Pengembangan
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Proyek ini menggunakan React dan Vite.

@@ -7,75 +7,105 @@ function AsistenBelajar() {
   const [jumlahPercobaan, setJumlahPercobaan] = useState(0)
   const [sedangMengirim, setSedangMengirim] = useState(false)
 
+  const [mode, setMode] = useState('rmt')
+
   const [percakapan, setPercakapan] = useState([
     {
       pengirim: 'asisten',
-      isi: 'Halo! Selamat datang di Asisten Belajar Statistika Asyik! 🌟\n\nSaya akan membantumu belajar statistika melalui tiga tahap RMT. Yuk, kita belajar bersama secara perlahan!'
+      isi: 'Halo! Selamat datang di Asisten Belajar Statistika Asyik! 🌟\n\nPilih pembelajaran RMT untuk belajar melalui tiga tahap, atau Tanya AI untuk bertanya bebas tentang statistika.'
     }
   ])
 
-  // Mengirim jawaban siswa ke backend
   async function kirimPesan(e) {
     e.preventDefault()
 
     if (!pesan.trim() || sedangMengirim) return
 
     const jawaban = pesan.trim()
-    const percobaanBerikutnya = jumlahPercobaan + 1
 
     setPercakapan((sebelumnya) => [
       ...sebelumnya,
-      {
-        pengirim: 'siswa',
-        isi: jawaban
-      }
+      { pengirim: 'siswa', isi: jawaban }
     ])
 
     setPesan('')
     setSedangMengirim(true)
 
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          pesan: jawaban,
-          tahap,
-          jumlahPercobaan: percobaanBerikutnya
+      let balasan = ''
+
+      if (mode === 'rmt') {
+        // Pembelajaran RMT selalu menggunakan backend terstruktur.
+        const percobaanBerikutnya = jumlahPercobaan + 1
+
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            pesan: jawaban,
+            tahap,
+            jumlahPercobaan: percobaanBerikutnya
+          })
         })
-      })
 
-      const data = await response.json()
+        const data = await response.json()
 
-      if (!response.ok) {
-        throw new Error(
-          data.error || 'Gagal menghubungi asisten belajar.'
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'Gagal menghubungi asisten belajar.'
+          )
+        }
+
+        balasan = data.balasan
+        setTahap(data.tahapBerikutnya)
+
+        setJumlahPercobaan(
+          data.lanjutTahap ? 0 : percobaanBerikutnya
         )
+      } else {
+        const messages = percakapan
+          .slice(-12)
+          .map((item) => ({
+            role: item.pengirim === 'siswa' ? 'user' : 'assistant',
+            content: item.isi
+          }))
+          .concat({ role: 'user', content: jawaban })
+
+        const response = await fetch('/api/ai-chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ messages })
+        })
+
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Gagal menghubungi layanan AI.')
+        }
+
+        balasan = data.balasan
       }
 
       setPercakapan((sebelumnya) => [
         ...sebelumnya,
-        {
-          pengirim: 'asisten',
-          isi: data.balasan
-        }
+        { pengirim: 'asisten', isi: balasan }
       ])
-
-      setTahap(data.tahapBerikutnya)
-
-      setJumlahPercobaan(
-        data.lanjutTahap ? 0 : percobaanBerikutnya
-      )
     } catch (error) {
       console.error('Kesalahan chatbot:', error)
+
+      const pesanError = error instanceof Error
+        ? error.message
+        : 'Periksa koneksi dan coba kembali.'
 
       setPercakapan((sebelumnya) => [
         ...sebelumnya,
         {
           pengirim: 'asisten',
-          isi: 'Maaf, asisten belajar belum dapat dihubungi. Silakan coba kembali.'
+          isi: `Maaf, ${pesanError}`
         }
       ])
     } finally {
@@ -83,11 +113,25 @@ function AsistenBelajar() {
     }
   }
 
-  // Memulai pembelajaran dari awal
+  function gantiMode(modeBaru) {
+    setMode(modeBaru)
+    setPesan('')
+
+    const pembuka = modeBaru === 'rmt'
+      ? '🌱 Kamu berada di Pembelajaran RMT. Mari belajar melalui tiga tahap secara bertahap!'
+      : '🤖 Kamu berada di Tanya AI. Silakan tanyakan hal-hal seputar statistika!'
+
+    setPercakapan((sebelumnya) => [
+      ...sebelumnya,
+      { pengirim: 'asisten', isi: pembuka }
+    ])
+  }
+
   function mulaiSoalBaru() {
     setTahap(0)
     setJumlahPercobaan(0)
     setPesan('')
+    setMode('rmt')
 
     setPercakapan([
       {
@@ -99,6 +143,7 @@ function AsistenBelajar() {
 
   return (
     <div className="asisten-belajar">
+
       <div className="asisten-header">
         <h2>🤖 Asisten Belajar Statistika</h2>
         <p>
@@ -107,22 +152,53 @@ function AsistenBelajar() {
         </p>
       </div>
 
-      <div className="rmt-tahapan">
-        <div className={tahap >= 1 ? 'rmt-aktif' : ''}>
-          🌱 Tahap 1
-          <small>Memahami Informasi</small>
-        </div>
+      <div className="pilihan-mode">
+        <button
+          type="button"
+          onClick={() => gantiMode('rmt')}
+          disabled={sedangMengirim}
+          className={mode === 'rmt' ? 'mode-aktif' : ''}
+        >
+          🌱 Pembelajaran RMT
+        </button>
 
-        <div className={tahap >= 2 ? 'rmt-aktif' : ''}>
-          🧠 Tahap 2
-          <small>Memahami Konsep</small>
-        </div>
-
-        <div className={tahap >= 3 ? 'rmt-aktif' : ''}>
-          ✏️ Tahap 3
-          <small>Menerapkan Konsep</small>
-        </div>
+        <button
+          type="button"
+          onClick={() => gantiMode('ai')}
+          disabled={sedangMengirim}
+          className={mode === 'ai' ? 'mode-aktif' : ''}
+        >
+          🤖 Tanya AI Bebas
+        </button>
       </div>
+
+      {mode === 'ai' && (
+        <div className="status-ai">
+          <p>
+            Tanya AI menggunakan layanan online. Jangan kirim nama, kode siswa,
+            atau informasi pribadi.
+          </p>
+        </div>
+      )}
+
+      {mode === 'rmt' && (
+        <div className="rmt-tahapan">
+          <div className={tahap >= 1 ? 'rmt-aktif' : ''}>
+            🌱 Tahap 1
+            <small>Memahami Informasi</small>
+          </div>
+
+          <div className={tahap >= 2 ? 'rmt-aktif' : ''}>
+            🧠 Tahap 2
+            <small>Memahami Konsep</small>
+          </div>
+
+          <div className={tahap >= 3 ? 'rmt-aktif' : ''}>
+            ✏️ Tahap 3
+            <small>Menerapkan Konsep</small>
+          </div>
+        </div>
+      )}
 
       <div className="percakapan">
         {percakapan.map((item, index) => (
@@ -147,7 +223,7 @@ function AsistenBelajar() {
         {sedangMengirim && (
           <div className="pesan-asisten">
             <strong>Asisten Belajar</strong>
-            <p>Sedang memeriksa jawabanmu... ⏳</p>
+            <p>Sedang menyiapkan jawaban... ⏳</p>
           </div>
         )}
       </div>
@@ -157,7 +233,11 @@ function AsistenBelajar() {
           type="text"
           value={pesan}
           onChange={(e) => setPesan(e.target.value)}
-          placeholder="Tuliskan jawabanmu di sini..."
+          placeholder={
+            mode === 'rmt'
+              ? 'Tuliskan jawaban tahap RMT...'
+              : 'Tanyakan sesuatu tentang statistika...'
+          }
           disabled={sedangMengirim}
         />
 
@@ -177,6 +257,7 @@ function AsistenBelajar() {
       >
         🔄 Mulai Pembelajaran Baru
       </button>
+
     </div>
   )
 }
